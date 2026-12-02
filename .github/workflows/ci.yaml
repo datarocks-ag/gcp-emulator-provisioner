@@ -12,6 +12,10 @@ on:
 env:
   GO_VERSION: "1.27"
 
+# Read-only token for every job; ci.yaml never runs on develop, so nothing here publishes.
+permissions:
+  contents: read
+
 jobs:
   lint:
     name: Lint
@@ -31,8 +35,6 @@ jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -52,16 +54,12 @@ jobs:
         uses: vladopajic/go-test-coverage@v2
         with:
           config: ./.testcoverage.yml
-          git-token: ${{ github.ref_name == 'develop' && secrets.GITHUB_TOKEN || '' }}
-          git-branch: badges
 
-      - name: Create and publish test coverage badge
+      - name: Check total test coverage
         uses: vladopajic/go-test-coverage@v2
         with:
           profile: cover.out
           threshold-total: 75
-          git-token: ${{ github.ref_name == 'develop' && secrets.GITHUB_TOKEN || '' }}
-          git-branch: badges
 
   test-integration:
     name: Integration Test

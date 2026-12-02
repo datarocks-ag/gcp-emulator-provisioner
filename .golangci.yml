@@ -13,7 +13,3 @@ linters:
       exclude-functions:
         - (io.Closer).Close
         - os.Unsetenv
-
-issues:
-  exclude-dirs:
-    - vendor

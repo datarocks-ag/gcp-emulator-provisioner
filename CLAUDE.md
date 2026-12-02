@@ -49,7 +49,7 @@ go test -race -run TestEnsureTopic ./internal/provisioner/        # single test
   `integration_test.go`. Use `--build-tags=integration` when touching it
 - Coverage gate: **two of them**, and the stricter one decides. `ci.yaml` runs
   `vladopajic/go-test-coverage` twice — once with `config: ./.testcoverage.yml` (`total: 60`) and
-  again in the badge step with a hardcoded `threshold-total: 75`. A run at, say, 70% passes the
+  again in the "Check total test coverage" step with a hardcoded `threshold-total: 75`. A run at, say, 70% passes the
   first and fails the second. Change both together or they drift apart
 - The `client` package talks to a live endpoint, so its connect and CRUD paths look
   integration-only — but the gate does not count integration tests. They are covered instead by
@@ -367,7 +367,8 @@ when the caller's context was cancelled.
 ## CI / Release
 
 - `.github/workflows/ci.yaml` — runs on `feature/**`, `bugfix/**`, `hotfix/**`, `release/**`,
-  `dependabot/**`: lint, unit tests + coverage badge, integration tests, Trivy scan, build
+  `dependabot/**`: lint, unit tests + coverage gate, integration tests, Trivy scan, build. All
+  jobs get a read-only token; nothing in `ci.yaml` publishes, since it never runs on `develop`
 - `.github/workflows/release.yaml` — runs on `develop` and `v*` tags. The `docker` job is a matrix
   over the two images, publishing multi-arch to `ghcr.io/datarocks-ag/gcp-emulator-provisioner`
   and `ghcr.io/datarocks-ag/gcp-token-stub`. Adding a binary means adding a matrix entry *and* a
